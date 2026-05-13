@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gradient Ball Screensaver</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      overflow: hidden;
+      height: 100vh;
+      background: black;
+    }
+
+    #screensaver {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        0deg,
+        #39ff14,
+        #b6ff8a,
+        #145c14,
+        #b6ff8a,
+        #39ff14
+      );
+      background-size: 100% 180%;
+      animation: moveUp 3s linear infinite;
+    }
+
+    .ball {
+      position: absolute;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    @keyframes moveUp {
+      from { background-position: 0% 100%; }
+      to { background-position: 0% 0%; }
+    }
+
+    @keyframes moveDown {
+      from { background-position: 0% 0%; }
+      to { background-position: 0% 100%; }
+    }
+
+    @keyframes moveLeft {
+      from { background-position: 100% 0%; }
+      to { background-position: 0% 0%; }
+    }
+
+    @keyframes moveRight {
+      from { background-position: 0% 0%; }
+      to { background-position: 100% 0%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="screensaver"></div>
+
+  <script>
+    const screen = document.getElementById("screensaver");
+
+    const colors = [
+      ["#39ff14", "#b6ff8a", "#145c14"], // neon green
+      ["#ff1493", "#ff9ad5", "#7a124c"], // hot pink
+      ["#00ffff", "#8fffff", "#005f8f"], // electric blue
+      ["#ffd700", "#fff0a3", "#9c7400"]  // gold
+    ];
+
+    const directions = [
+      "moveUp",
+      "moveDown",
+      "moveLeft",
+      "moveRight"
+    ];
+
+    const balls = [];
+    const numberOfBalls = 5;
+
+    function randomBetween(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function changeGradient() {
+      const chosenColor =
+        colors[Math.floor(Math.random() * colors.length)];
+
+      const chosenDirection =
+        directions[Math.floor(Math.random() * directions.length)];
+
+      // FLIP THE GRADIENT WHEN MOVING SIDEWAYS
+      if (
+        chosenDirection === "moveLeft" ||
+        chosenDirection === "moveRight"
+      ) {
+        screen.style.background = `linear-gradient(
+          90deg,
+          ${chosenColor[0]},
+          ${chosenColor[1]},
+          ${chosenColor[2]},
+          ${chosenColor[1]},
+          ${chosenColor[0]}
+        )`;
+
+        screen.style.backgroundSize = "180% 100%";
+      } else {
+        screen.style.background = `linear-gradient(
+          0deg,
+          ${chosenColor[0]},
+          ${chosenColor[1]},
+          ${chosenColor[2]},
+          ${chosenColor[1]},
+          ${chosenColor[0]}
+        )`;
+
+        screen.style.backgroundSize = "100% 180%";
+      }
+
+      screen.style.animation =
+        `${chosenDirection} 3s linear infinite`;
+    }
+
+    class Ball {
+      constructor() {
+        this.element = document.createElement("div");
+        this.element.classList.add("ball");
+        screen.appendChild(this.element);
+
+        this.size = 45;
+
+        this.x = randomBetween(
+          0,
+          window.innerWidth - this.size
+        );
+
+        this.y = randomBetween(
+          0,
+          window.innerHeight - this.size
+        );
+
+        this.dx = randomBetween(-3, 3);
+        this.dy = randomBetween(-3, 3);
+
+        if (Math.abs(this.dx) < 1) this.dx = 2;
+        if (Math.abs(this.dy) < 1) this.dy = 2;
+      }
+
+      move() {
+        this.x += this.dx;
+        this.y += this.dy;
+
+        let bounced = false;
+
+        if (this.x <= 0) {
+          this.x = 0;
+          this.dx *= -1;
+          bounced = true;
+        }
+
+        if (this.x + this.size >= window.innerWidth) {
+          this.x = window.innerWidth - this.size;
+          this.dx *= -1;
+          bounced = true;
+        }
+
+        if (this.y <= 0) {
+          this.y = 0;
+          this.dy *= -1;
+          bounced = true;
+        }
+
+        if (this.y + this.size >= window.innerHeight) {
+          this.y = window.innerHeight - this.size;
+          this.dy *= -1;
+          bounced = true;
+        }
+
+        if (bounced) {
+          changeGradient();
+        }
+
+        this.element.style.transform =
+          `translate(${this.x}px, ${this.y}px)`;
+      }
+    }
+
+    for (let i = 0; i < numberOfBalls; i++) {
+      balls.push(new Ball());
+    }
+
+    function animate() {
+      balls.forEach(ball => ball.move());
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    window.addEventListener("resize", () => {
+      balls.forEach(ball => {
+        ball.x = Math.min(
+          ball.x,
+          window.innerWidth - ball.size
+        );
+
+        ball.y = Math.min(
+          ball.y,
+          window.innerHeight - ball.size
+        );
+      });
+    });
+  </script>
+</body>
+</html>
